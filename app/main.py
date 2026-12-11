@@ -3,8 +3,6 @@
 FastAPI génère le contrat OpenAPI à partir de ce code :
 Swagger UI sur /docs, contrat brut sur /openapi.json.
 """
-from __future__ import annotations
-
 import logging
 import time
 import uuid
@@ -54,7 +52,17 @@ def health() -> dict:
     return {"status": "ok", "paused": STATE["paused"]}
 
 
-@app.post( "/orders",status_code=201,tags=["orders"],summary="Ingérer une commande", description="Valide la commande avec les règles qualité, puis l'enregistre.", responses={ 422: {"description": "Commande rejetée (motif dans la réponse)"}, 503: {"description": "Pipeline en pause"},},)
+@app.post(
+    "/orders",
+    status_code=201,
+    tags=["orders"],
+    summary="Ingérer une commande",
+    description="Valide la commande avec les règles qualité, puis l'enregistre.",
+    responses={
+        422: {"description": "Commande rejetée (motif dans la réponse)"},
+        503: {"description": "Pipeline en pause"},
+    },
+)
 def ingest(order: OrderIn, x_job_id: str | None = Header(default=None)) -> dict:
     """Valide, nettoie et stocke une commande."""
     job_id = x_job_id or str(uuid.uuid4())
