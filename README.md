@@ -1,4 +1,4 @@
-# orders-pipeline
+# orders-pipeline - Léa Sellier
 
 ## 1. Objectif et responsable
 
