@@ -36,3 +36,15 @@ jobs:
       - name: Détruire l'environnement
         if: always()          # même si la vérification a échoué
         run: docker compose down -v
+
+  package-job:
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Packager la logique métier
+        run: mkdir -p build && python -m zipfile -c build/orders_app.zip app
+      - name: Construire l'image (étiquette = SHA du commit)
+        run: docker build -f Dockerfile.job -t orders-job:${{ github.sha }} .
+      - name: Exécuter le job sur l'échantillon
+        run: docker run --rm orders-job:${{ github.sha }} | tee out.txt && grep -q RESULT out.txt
