@@ -3,8 +3,6 @@
 FastAPI génère le contrat OpenAPI à partir de ce code :
 Swagger UI sur /docs, contrat brut sur /openapi.json.
 """
-from __future__ import annotations
-
 import logging
 import time
 import uuid
