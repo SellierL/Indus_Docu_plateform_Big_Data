@@ -31,36 +31,28 @@ Relancer **GET /health** pour vérifier que `paused` vaut `false`, puis renvoyer
 
 ## Traitement batch
 
-Le job `orders_batch.py` lit les commandes dans `data/orders.jsonl`. Les workers appliquent les règles de `clean_order()`, fournies dans l’archive `orders_app.zip`. Le job affiche ensuite le nombre de commandes valides et les rejets par motif.
+Le job `orders_batch.py` lit les commandes du fichier `orders.jsonl`. Il réutilise les règles de validation de l’API, fournies dans l’archive `orders_app.zip`, puis affiche un bilan des commandes valides et des rejets.
 
 ```mermaid
 flowchart TD
-  C["Terminal du Codespace"] -->|spark-submit| D
+  C["Terminal du Codespace"] -->|spark-submit| M
 
-  subgraph S["Cluster Spark sous Docker Compose"]
-    D["Driver : orders_batch.py"]
-    M["Master Spark"]
+  subgraph S["Cluster Spark"]
+    M["Master"]
     W1["Worker 1"]
     W2["Worker 2"]
 
-    D -->|demande de ressources| M
     M -->|alloue les ressources| W1
     M -->|alloue les ressources| W2
-    D -->|envoie les tâches aux exécuteurs| W1
-    D -->|envoie les tâches aux exécuteurs| W2
   end
 ```
 
-Dans ce TP, le driver et le master s’exécutent dans le même conteneur. Le driver organise le calcul et le master attribue les ressources disponibles sur les workers.
+### Lancer le traitement
 
-### Soumettre le job
-
-Depuis le terminal du Codespace, à la racine du dépôt, lancer la commande suivante une fois le cluster démarré et les fichiers préparés.
+Depuis le terminal du Codespace, avec le cluster démarré :
 
 ```bash
 docker compose exec spark-master /opt/spark/bin/spark-submit --master spark://spark-master:7077 --py-files /build/orders_app.zip /jobs/orders_batch.py --input /data/orders.jsonl --job-id tp2
 ```
 
-La ligne `RESULT` affiche le bilan dans le terminal. Lors de l’essai sur le cluster, le job a traité **200 000 commandes**, dont **179 895 valides**. Les **20 105 rejets** se répartissent entre **9 988 devises non supportées** et **10 117 commandes sans ligne**. Le résultat est resté identique avec un seul worker actif.
-
-L’exécution est aussi visible dans **Completed Applications** sur l’interface du master Spark, accessible depuis le port **8080** du Codespace.
+Le résultat s’affiche dans le terminal sur la ligne `RESULT`. Lors de l’essai, Spark a traité **200 000 commandes**, dont **179 895 valides**. Le même résultat a été obtenu avec un seul worker actif.
